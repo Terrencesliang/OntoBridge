@@ -1,0 +1,133 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>自由建模 · 企业本体实验室</title>
+<style>
+body{margin:0;background:#f3f6f5;color:#193934;font:15px/1.7 "Microsoft YaHei",sans-serif}header{background:#123e39;color:white;padding:18px 6%}a{color:inherit;margin:0 10px}main{max-width:1080px;margin:32px auto;padding:0 15px}section{background:white;border:1px solid #dae6e1;border-radius:16px;padding:20px;margin:16px 0;overflow:auto}button,input,select,textarea{font:inherit;padding:8px 12px;border:1px solid #cadcd5;border-radius:8px;margin:4px;background:white;color:inherit;max-width:90%}button{cursor:pointer;background:#136655;color:white}button.alt{background:#e6f2ee;color:#174838}h2{font-size:20px;margin:0}p,small{color:#55776e}td,th{padding:7px 14px;white-space:nowrap;text-align:left;border-bottom:1px solid #e8eeec}th,b.tag{background:#e8f4ef;padding:9px;border-radius:7px}article{padding:12px 0}#msg{position:sticky;top:0;background:#fff2da;color:#924706;z-index:1;padding:6px}#msg:empty{display:none}textarea{width:90%}table{border-collapse:collapse}input[type=password]{width:250px}
+</style>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#222}*{box-sizing:border-box}body{background:white;color:#222;font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif;margin:0}header{background:#fff;color:#222;position:sticky;top:0;z-index:3;padding:14px 4%;margin-left:224px;border-bottom:1px solid #eee}header b{font-weight:550}a{text-decoration:none}main{max-width:1150px;margin:30px auto;padding:0 4%}#shell{margin-left:224px}aside{position:fixed;inset:0 auto 0 0;width:224px;background:#f8f8f8;padding:20px 13px;display:flex;flex-direction:column;overflow:auto}aside strong{padding:0 10px 25px;font-size:16px}aside strong span{background:#222;color:white;font:600 15px monospace;padding:5px;border-radius:7px}aside nav{display:grid;gap:3px}aside footer{margin-top:auto;padding:20px 8px 0}aside footer a{display:block;margin:10px 0}h1{font-size:26px;font-weight:600;letter-spacing:-1px;margin-bottom:20px}h2{font-size:18px;font-weight:600}section{border:0;border-radius:0;padding:24px 0;margin:0;border-bottom:1px solid #eee;scroll-margin-top:95px}p,small{color:#707070}button,input,select,textarea{border-color:#e0e0e0;border-radius:10px;color:#222;background:white;font-size:14px;padding:8px 12px}button{background:#202020;color:white;border-color:transparent}button.alt{background:#f3f3f3;color:#303030}button:hover{filter:brightness(.93)}aside button.alt{display:flex;gap:12px;text-align:left;background:transparent;margin:0;max-width:100%;padding:10px 12px}aside button.alt:hover,aside button.current{background:#e9e9e9}aside button span{color:#777;font:12px monospace;align-self:center}th,b.tag{background:#f5f5f5}td,th{border-color:#eee}#canvas{filter:grayscale(1)}#msg{top:70px;background:#f7f7f7;color:#444}#msg:empty{display:none}#accounts form{display:flex;flex-wrap:wrap}#members article{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee}#members b{margin-right:auto;overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:2px solid #777}
+@media(max-width:820px){aside{position:static;width:auto;padding:14px}aside nav{display:flex;overflow:auto;flex-wrap:nowrap}aside button.alt{white-space:nowrap}aside strong{padding-bottom:10px}aside footer{display:none}#shell,header{margin-left:0}header{padding:8px 12px}main{margin:10px auto}#members article{flex-wrap:wrap}}
+</style>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+aside{z-index:5}#desk>section[hidden]{display:none!important}#desk>section{border:0;padding-top:0}#desk h2{display:none}
+#desk>section>p:first-of-type{margin-top:0}aside button.current{font-weight:600;background:#e8e8e8}
+#canvas>div{border-radius:16px;border:1px solid #eee}#canvas button{max-width:100%}
+#sections button{align-items:center}#sections button.current span{color:#111}
+#shell main{padding-bottom:60px}#msg{position:static}#desk{min-width:0}
+@media(max-width:820px){aside{display:block}aside strong{display:block}#sections{display:flex;overflow-x:auto}#sections button{flex:none}}
+</style><style>
+aside{overflow-y:auto}aside nav small{padding:13px 12px 3px;font-size:12px}aside button.alt{padding:7px 12px}
+#mapping:not(:empty),#sync details{margin:16px 0;border-radius:14px;border:1px solid #ddd;padding:16px}
+.maprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:1px solid #eee;padding:6px 0}
+.maprow input{width:150px}.maprow select{max-width:215px}hr{border:0;border-top:1px solid #eee;margin:18px 0}
+#canvas .port{cursor:crosshair;background:#eee;color:#222;padding:4px 6px;touch-action:none}#canvas .drop{outline:3px solid #555}
+#canvas button{padding:5px 7px;margin:2px;font-size:13px}#canvas select{padding:4px;width:110px;margin:2px}
+@media(max-width:820px){aside nav small{display:none}}
+</style><style>
+#sections button.alt{width:100%;max-width:none;align-items:center;padding:10px 12px;margin:2px 0;gap:11px}
+#sections svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#subnav{display:flex;gap:16px;overflow:auto;border-bottom:1px solid #eee;margin:0 0 22px}
+#subnav:empty{display:none}#subnav button{border:0;background:white;border-radius:0;color:#737373;padding:8px 1px;margin:0;white-space:nowrap}
+#subnav button.on{color:#111;border-bottom:2px solid #111}
+.heading,.dbline,.foot,.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.heading{margin:12px 0}.heading b{font-size:16px}.dbline,.entry{padding:14px 0;border-bottom:1px solid #eee}
+.dbline>div:first-child,.entry>div:first-child{flex:1}.dbline small,.entry small,.tile small{display:block;color:#777;font-size:13px}
+.tile,.stats,.stepbox,#dbSetup:not([hidden]),#dbImport:not([hidden]){border:1px solid #e6e6e6;border-radius:16px;padding:20px;margin:14px 0}
+.stats,.choices,.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stats b{display:block;font-size:25px;font-weight:550}.stats div{padding-left:15px;border-left:1px solid #eee}.stats div:first-child{padding:0;border:0}
+.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{background:white;color:#181818;text-align:left;max-width:none;margin:0;line-height:1.8}.tile strong{display:block;font-size:16px}.tile:hover{background:#fafafa;filter:none;border-color:#999}
+.steps{grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:28px}.steps span{border-top:3px solid #eee;padding-top:10px;color:#888}.steps .done{border-color:#232323;color:#202020}
+.foot{margin-top:25px;border-top:1px solid #eee;padding-top:16px}.stepbox{overflow:auto}.stepbox h3{margin:0 0 8px}.pill{padding:3px 9px;background:#f3f3f3;border-radius:20px;font-size:12px}.ok{color:#187756;background:#ecf7f1}
+#jobs details{margin:8px 0}#sync summary{cursor:pointer}#sync input,#sync select{max-width:95%}
+#desk .stepbox p{margin-top:5px}#sourceList{margin-bottom:26px}#jobs article{border-bottom:1px solid #eee}#wizard input[type=checkbox]{accent-color:#222}
+@media(max-width:820px){#sections button.alt{width:auto}.choices,.stats{grid-template-columns:1fr 1fr}.steps span{font-size:12px}.stepbox,.tile{padding:12px}.stats div:nth-child(3){border:0;padding:0}}
+</style><aside><strong><span>&gt;_</span>　本体管理</strong><nav id="sections" aria-label="管理模块"></nav><footer><a href="/lab/admin">模拟实验 ↗</a><a href="/admin">产品知识库 ↗</a></footer></aside>
+<header><b id="current">本体管理</b><div><a id="goChat" href="http://127.0.0.1:18747/">业务问答 ↗</a><button class="alt" onclick="signOut()">退出登录</button></div></header><div id="shell">
+<main><h1 id="pageTitle">正在加载工作区…</h1><div id="msg" role="status"></div>
+<nav id="subnav"></nav><div id="desk" hidden>
+
+<section id="map"><h2>模型画布与知识图谱</h2><p>选择卡片下方的属性，把 ● → 拖到目标对象，核对匹配结果后保存关系。点击「实例」追溯记录。</p><div id="canvas" style="overflow:auto"></div><div id="neighborhood"></div></section>
+<section><h2>问答发布范围</h2><p>勾选后，已登录用户可以查询此对象的全部字段及后续同步的数据。新对象默认不发布。</p><div id="publish"></div><button onclick="publishModel()">保存发布范围</button></section>
+<section id="sync"><h2>数据库连接</h2><div class="heading"><b>已配置的数据源</b><button onclick="openDB(true)">＋ 新建连接</button></div><div id="sourceList"></div><div id="dbSetup" hidden><details><summary>＋ 添加数据库连接</summary><p>请使用只读账号。保存时使用 Windows 当前用户凭据加密，测试不会存储密码。</p>
+<div id="conn"><input id="alias" placeholder="连接名称"><select id="driver"><option value="mysql+pymysql">MySQL</option><option value="postgresql+psycopg">PostgreSQL</option><option value="mssql+pyodbc">SQL Server</option><option value="sqlite">SQLite</option></select><input id="host" placeholder="主机"><input id="port" placeholder="端口（可选）"><input id="database" placeholder="数据库名 / SQLite 路径"><input id="user" placeholder="只读账号"><input id="password" type="password" autocomplete="new-password" placeholder="密码"></div>
+<button onclick="connectDB(false)" class="alt">测试连接</button><button onclick="connectDB(true)">验证并保存</button></details></div><div hidden id="dbImport"><div class="heading"><b>选择一张表导入</b><button class="alt" onclick="closeDB()">关闭</button></div><div id="connect"></div></div><div id="jobs"></div></section>
+<section><h2>导入原始表</h2><p>可上传 Excel / CSV，或手动输入。首行是属性名，主键不能为空或重复。编号请用文本格式，公式只读取缓存值。</p>
+<button onclick="example()">载入练习 Excel</button><input id="file" type="file" accept=".xlsx,.xls,.csv" onchange="upload(this.files[0])"><button class="alt" onclick="manual()">手动创建</button>
+<div id="draft"></div></section>
+<section><h2>02　对象与属性</h2><button onclick="mapping()">＋ 新建业务对象</button><div id="mapping"></div><div id="objects"></div></section>
+<section><h2>03　建立关系</h2><p>例如，报销单的「申请人」对应员工的「工号」。选择字段后先检查匹配情况。</p><div id="links"></div></section>
+<section><h2>04　追溯记录</h2><p>按主键选择一条记录，查看直接关联的来源和去向。</p><div id="explore"></div></section>
+<section id="accounts"><h2>账号与权限</h2><p>普通用户只能查询已发布的数据。管理员可以管理账号、模型和数据连接。</p><form id="addUser"><input id="newName" required placeholder="账号" maxlength="48" autocomplete="off"><input type="password" required minlength="8" maxlength="256" id="newPass" autocomplete="new-password" placeholder="密码（至少 8 位）"><select id="newRole"><option value="reader">普通用户</option><option value="admin">管理员</option></select><button>创建账号</button></form><div id="members"></div></section><section><h2>原始表与清洗</h2><div id="rawPanel"></div></section>
+<section><h2>跨系统身份映射</h2><p>选择两张表中的可信编号进行匹配。只有人工确认的主键对才会用于跨表取值。重复值不自动匹配。</p><div id="identity"></div></section>
+<section id="home"><h2>工作台</h2><div id="dashboard"></div></section><section><h2>建模向导</h2><div id="wizard"></div></section></div></main></div>
+<script>
+const $=x=>document.getElementById(x),h=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const opts=(a,v=0)=>a.map((s,i)=>'<option value="'+i+'" '+(i==v?'selected':'')+'>'+h(s)+'</option>').join('')
+const grid=(cols,rows)=>'<table><tr>'+cols.map(c=>'<th>'+h(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>').join('')+'</table>'
+let m,version,sheets=[],types=['文本','数值','日期'],idx=0
+function say(s){$('msg').textContent=s}
+async function api(data={},ext=''){
+ let res=await fetch('/studio',{method:'POST',headers:{'X-Studio':'1','X-Format':ext},body:ext?data:JSON.stringify(data)})
+ if(!res.ok)throw Error('请重新登录管理员账号')
+ let obj=await res.json();if(obj.error)throw Error(obj.error);return obj
+}
+window.onunhandledrejection=e=>say(e.reason.message)
+async function openModel(next){
+ let obj=await api(next?{model:next,version}:{})
+ m=obj.model;version=obj.version;$('desk').hidden=false;render();say(next?'已保存 · 版本 '+version:'')
+}
+async function example(){await upload(await(await fetch('/sample.xlsx')).blob(),'xlsx')}
+async function upload(f,ext){if(!f)return;sheets=await api(f,ext||f.name.split('.').pop().toLowerCase());sheet(0)}
+function sheet(i){
+ let [n,[cols,...rows]]=sheets[i]
+ $('draft').innerHTML='<p>每次保存一张表，保存后可继续切换工作表。</p><select onchange="sheet(+this.value)">'+opts(sheets.map(s=>s[0]),i)+'</select><div id="editor"></div>'
+ edit({name:n,cols,rows,pk:0,types:cols.map(()=>types[0])})
+}
+function manual(){
+ $('draft').innerHTML='<p>首行填属性名，每行一条记录，按 Tab 分列。也可从 Excel 直接粘贴。</p><textarea id="raw" rows="5">编号\t名称\n001\t示例</textarea><button onclick="prepare()">配置属性</button><div id="editor"></div>'
+}
+function prepare(){let [cols,...rows]=$('raw').value.trimEnd().split(/\r?\n/).map(r=>r.split('\t').map(v=>v.trim()));edit({name:'新对象',cols,rows,pk:0,types:cols.map(()=>types[0])})}
+let draft
+function edit(t,i=-1){
+ jump(3);
+ draft=structuredClone(t)
+ if(i>=0)$('draft').innerHTML='<div id="editor"></div>'
+ $('editor').innerHTML='<article>原始表名称 <input id="name" value="'+h(t.name)+'"> 主键 <select id="pk">'+opts(t.cols,t.pk)+'</select></article>'+t.cols.map((c,k)=>'<div>属性 '+(k+1)+' <input id="c'+k+'" value="'+h(c)+'"><select id="t'+k+'">'+opts(types,types.indexOf(t.types[k]))+'</select></div>').join('')+'<p>共 '+t.rows.length+' 条，预览前 5 条</p>'+grid(t.cols,t.rows.slice(0,5))+'<button onclick="commit('+i+')">保存原始表</button>'
+ $('editor').scrollIntoView({block:'nearest'})
+}
+async function commit(i){
+ let n=structuredClone(m),t=draft;t.name=$('name').value.trim();t.pk=+$('pk').value;t.cols.forEach((_,k)=>{t.cols[k]=$('c'+k).value.trim();t.types[k]=types[$('t'+k).value]})
+ n.raw.push(t);await openModel(n);jump(8);$('rawSelect').value=m.raw.length-1;showRaw();say('原始表已保存。可预览清洗结果或从本表创建对象。');$('editor').innerHTML=''
+}
+function render(){
+ refreshWorkspace();
+ let a=m.tables,names=a.map(t=>t.name)
+ $('objects').innerHTML=a.map((t,i)=>'<article><b class="tag">'+h(t.name)+'</b>　'+t.rows.length+' 条 · 主键 '+h(t.cols[t.pk])+' <button class="alt" onclick="mapping('+i+')">属性映射</button><button class="alt" onclick="removeItem('+i+',true)">删除</button><details><summary>'+t.cols.map(h).join(' · ')+'</summary>'+grid(t.cols,t.rows.slice(0,20))+'</details></article>').join('')||'请先导入原始表。'
+ $('links').innerHTML='';$('explore').innerHTML='';if(!a.length)return
+ $('links').innerHTML='<select id="from" onchange="fields()">'+opts(names,a.length-1)+'</select><select id="field" onchange="check()"></select><input id="rel" placeholder="关系名，如 申请人是"> → <select id="to" onchange="check()">'+opts(names,Math.max(0,a.length-2))+'</select><button onclick="link()">保存关系</button><p id="match"></p>'+m.edges.map(([x,k,r,y],i)=>'<article><b class="tag">'+h(names[x])+' · '+h(a[x].cols[k])+'</b> ─ '+h(r)+' → <b class="tag">'+h(names[y])+' · '+h(a[y].cols[a[y].pk])+'</b> <button class="alt" onclick="removeItem('+i+',false)">删除</button></article>').join('')
+ fields();$('explore').innerHTML='<select id="obj" onchange="records()">'+opts(names,a.length-1)+'</select><select id="rec" onchange="trace()"></select><div id="result"></div>';records()
+}
+function fields(){$('field').innerHTML=opts(m.tables[$('from').value].cols);check()}
+function check(){
+ let x=m.tables[$('from').value],y=m.tables[$('to').value],ids=new Set(y.rows.map(r=>r[y.pk])),bad=x.rows.filter(r=>!ids.has(r[$('field').value]))
+ const many=new Set(x.rows.map(r=>r[$('field').value])).size<x.rows.length
+ $('match').textContent=(many?'多对一':'当前一对一')+' · 匹配 '+(x.rows.length-bad.length)+' / '+x.rows.length+' 条 · 目标主键 '+y.cols[y.pk]+(bad.length?' · 未匹配示例 '+bad.slice(0,3).map(r=>r[$('field').value]||'空值').join('、'):'')
+}
+async function link(){let n=structuredClone(m);n.edges.push([+$('from').value,+$('field').value,$('rel').value.trim(),+$('to').value]);await openModel(n)}
+async function removeItem(i,obj){
+ let n=structuredClone(m)
+ if(obj&&n.edges.some(([x,,,y])=>x==i||y==i))return say('请先删除涉及该对象的关系')
+ if(!confirm('确认删除选中的'+(obj?'对象及其全部记录':'关系')+'？'))return
+ if(obj){n.tables.splice(i,1);for(let e of n.edges)for(let k of [0,3])if(e[k]>i)e[k]--}else n.edges.splice(i,1)
+ await openModel(n);$('draft').innerHTML=''
+}
+function records(){let t=m.tables[$('obj').value];$('rec').innerHTML=opts(t.rows.map(r=>r[t.pk]));trace()}
+function trace(){
+ let i=+$('obj').value,t=m.tables[i],row=t.rows[$('rec').value],out=row?grid(t.cols,[row]):'暂无记录'
+ if(row)for(let [x,k,r,y] of m.edges){
+ let a=m.tables[x],b=m.tables[y]
+ if(x==i)out+='<p>'+h(r)+' → '+h(b.name)+'</p>'+grid(b.cols,b.rows.filter(v=>v[b.pk]==row[k]))
+ if(y==i)out+='<p>'+h(a.name)+' → '+h(r)+' → 当前记录</p>'+grid(a.cols,a.rows.filter(v=>v[k]==row[t.pk]))
+ }
+ $('result').innerHTML=out
+}
+</script><script src="/hub.js"></script><script src="/guide.js"></script><script src="/workspace.js"></script></html>

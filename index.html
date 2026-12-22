@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>OntoBridge · 产品知识库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f6;color:#30262a;font:15px/1.7 "Microsoft YaHei",sans-serif}header,nav,form,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:white;padding:18px 6%;border-bottom:1px solid #eadfdf;justify-content:space-between}strong{font: bold 23px Georgia;letter-spacing:3px}main{max-width:1020px;margin:6vh auto;padding:0 22px}a,button{cursor:pointer;text-decoration:none;color:#713a50;padding:9px 16px;background:#f6e9ed;border:none;border-radius:10px;font:inherit}a{background:white}a.on,button.primary{background:#652b43;color:white}small,p{color:#796b70}small{display:block}h1{font-size:clamp(24px,4vw,36px);margin:8px 0}section{background:white;border:1px solid #eadfe0;padding:24px;border-radius:18px;margin:18px 0;overflow-wrap:anywhere}input,select{font:inherit;padding:12px;border:1px solid #e2d7d8;border-radius:10px;min-width:0;max-width:100%;flex:1 1 150px}input:focus{outline:2px solid #ac7585}form{margin:14px 0}article{padding:12px 0;border-top:1px solid #eee}b{color:#74334d}#rows{max-height:52vh;overflow:auto}#rows button{padding:3px 10px;margin-right:6px}summary{cursor:pointer}#ask{flex-basis:65%}
+</style>
+<header><strong>OntoBridge</strong><nav><a href="/">产品问答</a><a href="/admin">模型管理</a><a href="/lab">企业实验</a></nav></header><main id="app"></main>
+<script>
+const $=s=>document.getElementById(s),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const admin=location.pathname=='/admin'
+document.querySelectorAll('a')[+admin].className='on'
+let d,rev,key='',edit=-1
+const products=()=>[...new Set(d.facts.map(x=>x[0]))]
+async function load(){let m=await(await fetch('/model')).json();d=m.data;rev=m.rev}
+function answer(q){
+ let f=d.facts,ps=products(),has=x=>q.includes(x),names=ps.filter(p=>has(p)||p.split(/[- ]/).some(x=>has(x))||['发膜','精油','喷雾','护发素','洗发水'].some(x=>has(x)&&p.includes(x)))
+ let direct=ps.filter(p=>has(p)||p.split(/[- ]/).slice(1).some(has))
+ if(direct.length)names=direct
+ let rest=names.reduce((a,p)=>a.replace(p,""),q);let matches=f.filter(x=>rest.includes(x[2])&&(x[2].length>1||q.trim()==x[2]||has('含'+x[2])))
+ let exact=matches.sort((a,b)=>b[2].length-a[2].length)[0]?.[2]
+ let rel=Object.keys(d.rels).find(k=>has(k)||has(d.rels[k]))||(/功效|作用/.test(q)?'宣称':/备案/.test(q)?'备案号':/成分/.test(q)?'含有':'')
+ if(/小时|%|证明|能否宣传|合规/.test(q))return '现有记录无法核实该说法，请核对检测报告原文和适用产品。'
+ if(/含有?|添加/.test(rest)&&!exact&&!has('成分'))return '未匹配到具体成分，请输入完整成分名。'
+ if(exact&&!names.length)names=matches.filter(x=>x[2]==exact).map(x=>x[0])
+ if(!names.length&&rel&&!exact&&/^(所有|全部|各|哪些|产品|查询|列出)/.test(q))names=ps
+ if(/所有产品|产品清单|有哪些产品/.test(q)&&!exact&&!rel)return ps.map(esc).join('<br>')
+ let out=''
+ for(let p of new Set(names)){
+ let rows=f.filter(x=>x[0]==p&&(!exact||x[2]==exact||['编码','备案号'].includes(matches[0]?.[1]))&&(!rel||x[1]==rel))
+ if(!rows.length)continue
+ out+='<h3>'+esc(p)+'</h3>'
+ for(let k of new Set(rows.map(x=>x[1]))){
+ let group=rows.filter(x=>x[1]==k)
+ out+='<article><b>'+esc(d.rels[k])+' · '+esc(k)+'</b><br>'+group.map(x=>esc(x[2])).join('、')+'<small>'+[...new Set(group.map(x=>esc(x[3])))].join(' / ')+'</small></article>'
+ }}
+ return out||'没有找到匹配记录。请尝试完整产品名、商品编码或成分名。'
+}
+function chat(){
+ $('app').innerHTML='<small>OntoBridge　 /　 产品知识库</small><h1>想了解哪款产品？</h1><p>按产品、成分或备案信息检索。结果来自本地模型，共 '+products().length+' 条产品记录。</p><section><form id="query"><input id="ask" required placeholder="例如，清风的备案号是什么？"><button class="primary">查询</button></form><div class="bar" id="examples"></div></section><div id="result"></div>'
+ for(let q of ['哪些产品含甘油？','发膜有哪些功效？','晨露的备案号','产品清单']){
+ let b=document.createElement('button');b.textContent=q;b.onclick=()=>{$('ask').value=q;$('query').requestSubmit()};$('examples').append(b)}
+ $('query').onsubmit=async e=>{e.preventDefault();let q=$('ask').value.trim();await load();$('result').innerHTML='<section><small>查询结果　/　'+esc(q)+'</small>'+answer(q)+'</section>'}
+}
+async function save(next){
+ let r=await fetch('/model',{method:'POST',headers:{'X-Studio':'1','X-Revision':rev},body:JSON.stringify(next)})
+ if(!r.ok){key='';return alert(({403:'权限不足',409:'模型已有更新，请刷新页面',400:'请检查空值、重复事实或关联关系'})[r.status]||'保存失败')}
+ edit=-1;await load();manage()
+}
+function manage(){
+ const options=arr=>arr.map(t=>'<option>'+esc(t)+'</option>').join('')
+ $('app').innerHTML=`<small>OntoBridge　 /　 本体管理</small><h1>产品模型</h1><p>${d.types.length} 个类型　 ·　 ${Object.keys(d.rels).length} 种关系　 ·　 ${d.facts.length} 条事实　 |　 保存后下次查询生效</p>
+ <section><details><summary>维护类型与关系</summary><p>${d.types.map(esc).join('　/　')}</p>
+ <form id="typeForm"><input required id="typ" placeholder="新增类型，如 检测报告"><button>添加类型</button><button type="button" id="drop">删除输入的未用类型</button></form>
+ <form id="relForm">产品 → <input id="rel" required placeholder="关系名称，如 受检于"> → <select id="target">${options(d.types)}</select><button>新增关系</button></form>
+ ${Object.entries(d.rels).map(([k,t],i)=>'<article>产品　→　<b>'+esc(k)+'</b>　→　'+esc(t)+'　<button onclick="removeRel('+i+')">删除</button></article>').join('')}</details></section>
+ <section><b id="mode">新增产品事实</b><form id="factForm"><input required id="prod" list="ps" placeholder="产品名称"><datalist id="ps">${options(products())}</datalist><select id="predicate">${options(Object.keys(d.rels))}</select><input required id="val" placeholder="值或对象名"><input required id="src" placeholder="来源或依据"><button class="primary">保存</button><button type="button" onclick="edit=-1;manage()">清空</button></form>
+ <form onsubmit="return false"><input id="filter" placeholder="筛选产品、关系、值或来源"></form><div id="rows"></div></section>`
+ $('filter').oninput=list;list()
+ $('typeForm').onsubmit=e=>{e.preventDefault();let n=structuredClone(d);n.types.push($('typ').value.trim());save(n)}
+ $('drop').onclick=()=>{let t=$('typ').value.trim();if(t=='产品'||Object.values(d.rels).includes(t)||!d.types.includes(t))return alert('类型不存在或正在使用');save({...d,types:d.types.filter(x=>x!=t)})}
+ $('relForm').onsubmit=e=>{e.preventDefault();let k=$('rel').value.trim();if(k in d.rels)return alert('关系已存在');save({...d,rels:{...d.rels,[k]:$('target').value}})}
+ $('factForm').onsubmit=e=>{e.preventDefault();let n=structuredClone(d);n.facts[edit<0?n.facts.length:edit]=fields.map(k=>$(k).value.trim());save(n)}
+}
+const fields=['prod','predicate','val','src']
+function removeRel(i){let n=structuredClone(d),k=Object.keys(n.rels)[i];if(n.facts.some(x=>x[1]==k))return alert('关系已使用');delete n.rels[k];if(confirm('删除关系 '+k+'？'))save(n)}
+function list(){$('rows').innerHTML=d.facts.map((x,i)=>x.join(' ').includes($('filter').value.trim())?'<article>'+esc(x[0])+'　<b>'+esc(x[1])+'</b>　'+esc(x[2])+'<small>'+esc(x[3])+'</small><button onclick="change('+i+')">编辑</button><button onclick="del('+i+')">删除</button></article>':'').join('')}
+function change(i){edit=i;fields.forEach((k,j)=>$(k).value=d.facts[i][j]);$('mode').textContent='编辑事实';$('prod').focus()}
+function del(i){if(confirm('删除这条事实？')){let n=structuredClone(d);n.facts.splice(i,1);save(n)}}
+load().then(admin?manage:chat)
+</script></html>

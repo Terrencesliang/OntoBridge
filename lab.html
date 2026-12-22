@@ -1,0 +1,121 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>企业本体实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#193934;font:15px/1.75 "Microsoft YaHei",sans-serif}header,nav,.line,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 6%;background:#123e39;color:white;justify-content:space-between}header b{letter-spacing:2px}a{color:inherit;text-decoration:none;padding:7px}main{max-width:1080px;margin:40px auto;padding:0 18px}h1{margin:4px 0;font-size:30px}small,p{color:#58756d}section{background:white;padding:22px;border:1px solid #dde6e1;border-radius:16px;margin:16px 0;overflow:auto}button,select,input{font:inherit;border:1px solid #d6e3de;color:inherit;padding:9px 13px;background:white;border-radius:9px;max-width:100%}button,summary{cursor:pointer}button:hover,button.active,.go{background:#126b59;color:white}form input{flex:1;min-width:160px}table{border-collapse:collapse;width:100%;white-space:nowrap;margin-top:14px}td,th{text-align:left;border-bottom:1px solid #edf2ef;padding:10px}th,.node{background:#e7f3ee}h2{margin:0;font-size:21px}.node{border-radius:10px;padding:10px 14px;min-width:115px}article{margin:12px 0}#path{overflow:auto}strong{color:#ad5329}.line input{width:140px}label{display:inline-block;margin:8px}#out:empty{display:none}summary{font-weight:bold}
+</style>
+<header><b>◈　企业本体实验室</b><nav><a href="/practice">模拟问答</a><a href="/lab/admin">建模管理</a><a href="/">OntoBridge</a><a href="/studio">自由建模</a></nav></header>
+<main><small>模拟企业　 /　 2026 年 6 月　 /　 人民币元</small><div id="view">正在读取本地数据…</div></main>
+<script src="/analysis.js"></script><script>
+const $=id=>document.getElementById(id),h=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+let m,calc,key,tab=0
+const src=['人事','人事','财务','财务','金蝶','ERP']
+const table=(cols,rs)=>cols.length?'<table><tr>'+cols.map(c=>'<th>'+h(c)+'</th>').join('')+'</tr>'+rs.map(r=>'<tr>'+r.map(x=>'<td>'+h(x)+'</td>').join('')+'</tr>').join('')+'</table>':''
+async function load(){m=await(await fetch('/demo')).json();calc=analyse(m)}
+function trace(id){
+ let x=calc.bills.find(x=>x.b[0]==id),seq=[x.d,x.e,x.b],lines=[]
+ for(let i of [1,0])lines.push(edge(i,seq[i+1],seq[i]))
+ for(let p of x.p){lines.push(edge(2,p,x.b));let j=calc.t[4].find(r=>calc.parent(3,r)==p);lines.push(j?edge(3,j,p):'<strong>'+p[0]+' 未找到凭证</strong>')}
+ for(let o of calc.t[5].filter(r=>calc.parent(4,r)==x.e))lines.push(edge(4,o,x.e))
+ $('path').innerHTML=lines.join('')+'<p>审批额 '+x.b[3]+' − 成功付款 '+x.paid+' = 差额 '+x.due+'。'+(x.flag?'触发离职未结清预警。':'')+'</p>'
+}
+function edge(i,x,y){let [a,k,b,r]=m.edges[i],node=(j,v)=>'<div class="node"><small>'+src[j]+' · '+h(m.labels[j])+'</small><br>'+h(v[0])+' '+([0,1].includes(j)?h(v[1]):'')+'</div>';return '<article class="line">'+node(a,x)+' ── '+h(r)+' → '+node(b,y)+'</article>'}
+function graph(){return '<section><h2>沿报销单查来源</h2><p>选择一笔已审批报销，查看它关联的员工、部门、成功付款和凭证。采购按负责人关联。</p><select id="bill" onchange="trace(this.value)">'+calc.bills.map(x=>'<option '+(x.b[0]=='BX002'?'selected':'')+'>'+x.b[0]+'</option>').join('')+'</select><div id="path"></div></section>'}
+const examples=['张三属于哪个部门？','张三报销了多少钱？','哪个部门报销最高？','哪些离职员工未结清？','哪些付款未入账？','王宁负责哪些采购？']
+function chat(){
+ $('view').innerHTML='<h1>从一笔报销看懂四个系统</h1><p>6 张表 · 31 条记录 · 本地规则问答。只统计已审批报销与成功付款。</p><section><form id="ask"><input id="q" required placeholder="输入员工姓名和问题"><button class="go">查询</button></form><p>试试这些问题</p><nav>'+examples.map((q,i)=>'<button onclick="run(examples['+i+'])">'+q+'</button>').join('')+'</nav></section><section id="out"></section>'+graph()
+ $('ask').onsubmit=e=>{e.preventDefault();run($('q').value)}
+ trace('BX002')
+}
+async function run(q){await load();$('q').value=q;let [title,cols,rows]=calc.ask(q);$('out').innerHTML='<h2>'+h(title)+'</h2>'+table(cols,rows)+'<p>未结清预警阈值为 '+m.threshold+' 元。凭证匹配依据为付款号。</p>';let id=rows.flat().find(x=>/^BX/.test(x));if(id)$('bill').value=id;trace($('bill').value)}
+function preview(i){tab=i;$('preview').innerHTML=table(m.rows[i][0],calc.t[i]);document.querySelectorAll('#tabs button').forEach((b,j)=>b.className=i==j?'active':'')}
+function admin(){
+ $('view').innerHTML=`<h1>搭建费用追溯模型</h1><p>已完成首次导入。你可以修改映射和风险阈值，保存后到问答页验证。</p>
+ <section><h2>01　查看导入的 CSV</h2><p>本地 demo_csv → demo.sqlite　·　每张表第一列是唯一编号</p><nav id="tabs">${m.labels.map((s,i)=>'<button onclick="preview('+i+')">'+src[i]+' · '+h(s)+'</button>').join('')}</nav><div id="preview"></div></section>
+ <section><h2>02　可视化关系建模</h2><p>每张表对应一种对象，列对应属性。选择来源字段，匹配目标表的唯一编号。</p><style>
+#board{position:relative;width:920px;height:390px;background:radial-gradient(#cddeda 1px,transparent 1px) 0 0/18px 18px #f6faf9}
+#board svg{position:absolute;inset:0;pointer-events:none}
+.box{position:absolute;width:158px;background:white;box-shadow:0 3px 12px #173b3015;border:1px solid #bdd8d0;border-radius:12px;padding:9px;cursor:move;touch-action:none;user-select:none}
+.box b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.box button{display:block;width:100%;font-size:12px;padding:3px;margin-top:4px}
+.box .port{background:#146959;color:white;touch-action:none}
+#msg{color:#99511e;min-height:28px}
+</style>
+<p>拖动卡片调整位置。把绿色字段拖到另一张卡片的主键，或依次点击两个字段。橙色虚线表示待修正。</p>
+<div style="overflow:auto"><div id="board"></div></div>
+<div id="msg" aria-live="polite"></div><button onclick="layout(true)">重排卡片</button> <button onclick="checkLinks()">检查全部关联</button>
+
+ ${m.labels.map((s,i)=>'<label>'+src[i]+' · 表 '+(i+1)+'<br><input size="11" id="l'+i+'" value="'+h(s)+'"></label>').join('')}
+ ${m.edges.map(([a,k,b,r],i)=>'<article class="line">'+h(m.labels[a])+'<select id="k'+i+'">'+m.rows[a][0].map((c,j)=>'<option value="'+j+'" '+(k==j?'selected':'')+'>'+h(c)+'</option>').join('')+'</select><input id="r'+i+'" value="'+h(r)+'"> → '+h(m.labels[b])+' · '+h(m.rows[b][0][0])+'</article>').join('')}</section>
+ <section><h2>03　设置离职未结清预警</h2><p>离职员工的已审批报销额减去成功付款额，差额超过阈值时预警。付款数据不完整时暂停判断。</p>
+ <label>差额超过 <input id="threshold" type="number" min="0" max="999999" value="${m.threshold}"> 元</label><label><input type="checkbox" id="complete" ${m.complete?'checked':''}> 付款同步已完成</label>
+ <p>练习：把阈值从 0 调到 1500，验证李四的 1300 元差额是否仍触发预警。</p>
+ <nav><button class="go" onclick="save(false)">校验并保存模型</button><button onclick="save(true)">重新导入并恢复默认模型</button><a href="/lab">前往问答 →</a></nav><small id="status"></small></section>`+graph()
+ if(typeof document.createElement=="function")layout();preview(tab);trace($('bill').value)
+}
+let pos,pending=-1
+function layout(reset=false){
+ pos=(!reset&&JSON.parse(localStorage.getItem('demoPositions')||'null'))||[[15,25],[255,25],[495,25],[745,25],[745,230],[255,230]]
+ pending=-1
+ $('board').innerHTML='<svg width="920" height="390"></svg>'+pos.map(([x,y],i)=>{
+ let j=m.edges.findIndex(e=>e[0]==i)
+ return '<div class="box" id="box'+i+'" style="left:'+x+'px;top:'+y+'px"><small>'+src[i]+' · '+calc.t[i].length+' 条</small><b id="title'+i+'"></b><button id="pk'+i+'" data-target="'+i+'">◆ '+h(m.rows[i][0][0])+'</button>'+(j<0?'':'<button class="port" id="port'+j+'"></button>')+'</div>'
+ }).join('')
+ pos.forEach((_,i)=>{
+ let box=$('box'+i)
+ $('l'+i).oninput=draw
+ $('pk'+i).onclick=()=>connect(i)
+ box.onpointerdown=e=>{
+ if(e.target.tagName=='BUTTON')return
+ let [x,y]=pos[i],a=e.clientX,b=e.clientY
+ box.setPointerCapture(e.pointerId)
+ box.onpointermove=f=>{
+ pos[i]=[Math.max(0,Math.min(760,x+f.clientX-a)),Math.max(0,Math.min(390-box.offsetHeight,y+f.clientY-b))]
+ box.style.left=pos[i][0]+'px';box.style.top=pos[i][1]+'px';draw()}
+ box.onlostpointercapture=()=>{box.onpointermove=null;localStorage.setItem('demoPositions',JSON.stringify(pos))}
+ }
+ })
+ m.edges.forEach(([a,k,b],j)=>{
+ $('k'+j).onchange=checkLinks;$('r'+j).oninput=draw
+ let port=$('port'+j)
+ function start(){pending=j;$('msg').textContent='请连接到 '+$('l'+b).value+' 的主键 '+m.rows[b][0][0];draw()}
+ port.onpointerdown=e=>{start();port.setPointerCapture(e.pointerId)}
+ port.onpointerup=e=>{let target=document.elementFromPoint(e.clientX,e.clientY)?.dataset.target;if(target!=null)connect(+target)}
+ port.onkeydown=e=>{if(e.key=='Enter'||e.key==' ')start()}
+ })
+ localStorage.setItem('demoPositions',JSON.stringify(pos));checkLinks()
+}
+function hits(a,k,b){let ids=new Set(calc.t[b].map(r=>r[0]));return calc.t[a].filter(r=>ids.has(r[k])).length}
+function connect(i){
+ if(pending<0)return
+ let j=pending,[a,k,b]=m.edges[j]
+ if(i!=b){$('msg').textContent='目标类型不匹配，请选 '+$('l'+b).value;return}
+ let col=m.rows[a][0].findIndex((_,n)=>hits(a,n,b)==calc.t[a].length)
+ if(col<0)return
+ $('k'+j).value=col;pending=-1;checkLinks()
+ $('msg').textContent=m.rows[a][0][col]+' → '+m.rows[b][0][0]+'，匹配 '+calc.t[a].length+' 条。保存模型后生效。'
+}
+function checkLinks(){
+ let bad=m.edges.filter(([a,k,b],j)=>hits(a,+$('k'+j).value,b)!=calc.t[a].length)
+ $('msg').textContent=bad.length?'有 '+bad.length+' 条关系未匹配。请重新连接橙色虚线两端的字段。':'全部 5 条关系匹配成功。下方可修改字段和关系名称。'
+ draw();return !bad.length
+}
+function draw(){
+ pos.forEach((_,i)=>$('title'+i).textContent=$('l'+i).value)
+ $('board').querySelector('svg').innerHTML=m.edges.map(([a,k,b],j)=>{
+ let n=+$('k'+j).value,ok=hits(a,n,b)==calc.t[a].length
+ $('port'+j).textContent='● '+m.rows[a][0][n]+' ↗'
+ let [x,y]=pos[a],[u,v]=pos[b];x+=79;u+=79;y+=65;v+=65
+ let color=ok?(pending==j?'#0ab78b':'#397969'):'#d55d16'
+ return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="2" '+(ok?'':'stroke-dasharray="5 4"')+'/><text x="'+(x+u)/2+'" y="'+((y+v)/2-5)+'" font-size="12" text-anchor="middle" fill="'+color+'">'+h($('r'+j).value.slice(0,6))+'</text>'
+ }).join('')
+}
+
+async function save(reset){
+ if(!reset&&!checkLinks()){ $("msg").scrollIntoView();return }
+ if(reset&&!confirm('恢复六张模拟表和默认配置？'))return
+ let cfg={labels:m.labels.map((_,i)=>$('l'+i).value.trim()),edges:m.edges.map(([a,k,b],i)=>[a,+$('k'+i).value,b,$('r'+i).value.trim()]),threshold:+$('threshold').value,complete:$('complete').checked}
+ let res=await fetch('/demo',{method:'POST',headers:{'X-Studio':'1'},body:JSON.stringify(reset?null:cfg)})
+ if(!res.ok){key='';$('status').textContent=res.status==403?'权限不足':'校验失败，请检查编号匹配、名称、阈值和样本文件。原配置已保留。';return}
+ await load();admin();$('status').textContent='已保存，5 条关系均通过编号匹配校验。'
+}
+load().then(()=>location.pathname.endsWith('admin')?admin():chat())
+</script></html>

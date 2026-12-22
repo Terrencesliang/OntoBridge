@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · 业务问答</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202020;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header{padding:22px 28px;font-weight:600}main{width:min(360px,88vw);margin:14vh auto 0}h1{font-size:27px;letter-spacing:-1px;margin:22px 0 6px}p{color:#757575;margin:0 0 28px;font-size:14px}label{display:block;font-size:14px;margin:16px 0}input,button{display:block;width:100%;border:1px solid #dcdcdc;border-radius:12px;padding:12px 14px;margin-top:7px;font:inherit;background:white}input:focus{outline:2px solid #333;outline-offset:1px}button{background:#181818;color:white;cursor:pointer;margin-top:25px;border:none}button:hover{background:#383838}#error{color:#a33622;margin-top:12px}.logo{font:600 19px monospace;background:#161616;color:white;padding:9px;border-radius:12px;display:inline-block} [hidden]{display:none}
+</style>
+<header>业务问答</header><main><span class="logo">&gt;_</span><h1 id="heading">登录</h1><p id="hint">使用你的本地账号继续</p>
+<form id="form"><label>账号<input id="username" name="username" required autocomplete="username" maxlength="48" placeholder="输入账号" autofocus></label>
+<label>密码<input id="pw" type="password" required minlength="8" maxlength="256" autocomplete="current-password" placeholder="输入密码"></label>
+<label id="repeat" hidden>确认密码<input id="again" type="password" autocomplete="new-password" placeholder="再次输入密码"></label>
+<button id="go">登录</button><p id="error" role="alert"></p></form></main>
+<script>
+const setup=IS_SETUP,$=id=>document.getElementById(id)
+if(setup){$('heading').textContent='创建问答账号';$('hint').textContent='首次使用，请设置本机账号和至少 8 位密码。';$('pw').autocomplete='new-password';$('repeat').hidden=false;$('again').required=true;$('go').textContent='创建并进入'}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ if(setup&&$('again').value!==$('pw').value){$('error').textContent='两次密码不一致';return}
+ $('go').disabled=true
+ try{let res=await fetch(setup?'/setup':'/login',{method:'POST',headers:{'X-QA':'1'},body:JSON.stringify({name:$('username').value,password:$('pw').value})})
+ if(res.ok)location.replace('/'+location.hash);else $('error').textContent=(await res.json()).error}
+ catch{$('error').textContent='暂时无法连接，请重试'}finally{$('go').disabled=false}
+}
+</script></html>
