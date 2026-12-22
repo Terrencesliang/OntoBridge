@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
 import server,reader,qa_auth,tempfile,json,threading,http.cookiejar,urllib.request as u
 from pathlib import Path
 with tempfile.TemporaryDirectory() as tmp:

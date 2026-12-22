@@ -1,3 +1,4 @@
+from paths import FRONTEND
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 import secrets,json,sqlite3,threading
@@ -36,8 +37,8 @@ class Reader(BaseHTTPRequestHandler):
    self.send_header('Cache-Control','no-store')
    self.end_headers()
    return
-  if logged:return self.send(Path('chat.html').read_bytes(),'text/html')
-  return self.send(Path('login.html').read_text(encoding='utf-8-sig').replace('IS_SETUP',str(not qa_auth.account.exists()).lower()).encode(),'text/html')
+  if logged:return self.send((FRONTEND / 'chat' / 'chat.html').read_bytes(),'text/html')
+  return self.send((FRONTEND / 'chat' / 'login.html').read_text(encoding='utf-8-sig').replace('IS_SETUP',str(not qa_auth.account.exists()).lower()).encode(),'text/html')
  def do_POST(self):
   if self.headers.get('X-QA')!='1':return self.send({'error':'请求无效'},code=403)
   if self.path in ('/login','/setup','/logout'):return qa_auth.authenticate(self)

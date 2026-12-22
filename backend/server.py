@@ -3,10 +3,11 @@ from pathlib import Path
 import threading
 lock=threading.Lock()
 import json,secrets,hashlib,os
-os.chdir(Path(__file__).parent)
+from paths import ROOT, FRONTEND, FIXTURES
+os.chdir(ROOT)
 import qa_auth
 db=Path('model.json')
-if not db.exists(): db.write_bytes(Path('seed.json').read_bytes())
+if not db.exists(): db.write_bytes((FIXTURES/'seed.json').read_bytes())
 def rev():return hashlib.sha256(db.read_bytes()).hexdigest()
 def valid(d):
  t,r,f=d['types'],d['rels'],d['facts']
@@ -37,11 +38,11 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.path!='/lab' and not self.allowed():return
 
-  if self.path=='/guide.js':return self.reply(Path('guide.js').read_bytes(),'application/javascript')
-  if self.path=='/hub.js':return self.reply(Path('hub.js').read_bytes(),'application/javascript')
-  if self.path=='/workspace.js':return self.reply(Path('workspace.js').read_bytes(),'application/javascript')
+  if self.path=='/guide.js':return self.reply((FRONTEND / 'admin' / 'guide.js').read_bytes(),'application/javascript')
+  if self.path=='/hub.js':return self.reply((FRONTEND / 'admin' / 'hub.js').read_bytes(),'application/javascript')
+  if self.path=='/workspace.js':return self.reply((FRONTEND / 'admin' / 'workspace.js').read_bytes(),'application/javascript')
 
-  if self.path=='/studio':return self.reply(Path('studio.html').read_bytes(),'text/html')
+  if self.path=='/studio':return self.reply((FRONTEND / 'admin' / 'studio.html').read_bytes(),'text/html')
   if self.path=='/sample.xlsx':return self.reply(Path('sample.xlsx').read_bytes(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
   if self.path=='/lab':
@@ -49,11 +50,11 @@ class Handler(BaseHTTPRequestHandler):
    self.send_header('Location','http://127.0.0.1:18747/')
    self.end_headers()
    return
-  if self.path in ['/practice','/lab/admin']:return self.reply(Path('lab.html').read_bytes(),'text/html')
-  if self.path=='/analysis.js':return self.reply(Path('analysis.js').read_bytes(),'application/javascript')
+  if self.path in ['/practice','/lab/admin']:return self.reply((FRONTEND / 'examples' / 'lab.html').read_bytes(),'text/html')
+  if self.path=='/analysis.js':return self.reply((FRONTEND / 'examples' / 'analysis.js').read_bytes(),'application/javascript')
   if self.path=='/demo':return self.reply(json.dumps(lab.snapshot()).encode(),'application/json')
 
-  if self.path in ['/','/admin']:return self.reply(Path('index.html').read_bytes(),'text/html')
+  if self.path in ['/','/admin']:return self.reply((FRONTEND / 'examples' / 'index.html').read_bytes(),'text/html')
   if self.path=='/model':return self.reply(json.dumps(dict(data=json.loads(db.read_bytes()),rev=rev())).encode(),'application/json')
   self.send_error(404)
  def do_POST(self):

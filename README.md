@@ -2,14 +2,33 @@
 
 用一套业务模型连接多个系统，让业务人员能用自然语言查询数据，沿关联图谱追溯到具体记录。
 
+## 项目结构
+
+```text
+OntoBridge/
+├── frontend/
+│   ├── admin/        管理后台、建模向导、图谱画布
+│   ├── chat/         登录、问答、交互式图谱
+│   └── examples/     产品知识库与报销实验页面
+├── backend/
+│   ├── server.py     服务启动入口与管理 API
+│   ├── reader.py     问答 API 与来源追溯
+│   ├── fixtures/     虚构示例数据
+│   └── requirements.txt
+├── tests/            权限、同步与浏览器测试
+└── start.cmd         Windows 一键启动
+```
+
+前端使用原生 HTML、CSS 和 JavaScript，由 Python 后端提供静态资源和 API，无需额外安装 Node.js。运行数据仍保存在仓库根目录，由 Git 忽略。
+
 ## 快速启动
 
 建议在 Windows 和 Python 3.12 环境中运行。在仓库目录打开 PowerShell。
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe server.py
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe backend/server.py
 ```
 
 打开 [业务问答](http://127.0.0.1:18747/)，首次创建的本机账号为管理员。通过头像菜单进入 [管理端](http://127.0.0.1:18746/studio)。两个页面使用相同的浏览器登录状态。
@@ -31,4 +50,4 @@ python -m venv .venv
 
 ## 验证
 
-在全新副本首次启动后可执行 python test_roles.py 和 python test_hub.py。浏览器检查脚本 check_factory.py 与 check_graph.py 另需 Playwright 和 Microsoft Edge，使用初始模拟数据。
+在全新副本首次启动后可执行 python tests/test_roles.py 和 python tests/test_hub.py。浏览器检查脚本 tests/check_factory.py 与 tests/check_graph.py 另需 Playwright 和 Microsoft Edge，使用初始模拟数据。

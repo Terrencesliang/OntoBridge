@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
 from pathlib import Path
 import datahub,studio,enterprise,os,json,tempfile,sqlite3
 from copy import deepcopy

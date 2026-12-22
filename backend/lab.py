@@ -1,7 +1,7 @@
 import csv,sqlite3,json,io
 from pathlib import Path
 from contextlib import closing
-root=Path(__file__).resolve().parent
+from paths import ROOT as root
 folder=root/'demo_csv'
 db=root/'demo.sqlite'
 sources=['人事','人事','财务','财务','金蝶','ERP']
